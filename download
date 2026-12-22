@@ -1,6 +1,0 @@
-# Nunca subir datos personales ni credenciales.
-*respaldo*.json
-*movimientos*.csv
-.env
-.env.*
-.DS_Store
