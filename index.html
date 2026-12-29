@@ -2,32 +2,74 @@
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102c2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=1.1.1">
 <title>Mi balance · Finanzas personales</title>
 </head>
 <body>
-<div class="app">
+<section id="auth-screen" class="auth-screen" aria-label="Acceso privado">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="brand-mark">b<span>.</span></span><strong>mi balance</strong></div>
+    <h1 id="auth-title">Bienvenido a Mi balance</h1>
+    <p id="auth-description" class="caption">Tu espacio financiero personal.</p>
+    <form id="login-form">
+      <div class="field"><label for="login-email">Correo electrónico</label><input id="login-email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="login-password">Contraseña</label><input id="login-password" type="password" required autocomplete="current-password"></div>
+      <button id="login-button" class="primary" type="submit">Iniciar sesión</button>
+    </form>
+    <button id="forgot-password" type="button" class="link-btn auth-link">Olvidé mi contraseña</button>
+    <form id="recovery-form" hidden>
+      <div class="field"><label for="recovery-email">Correo de tu cuenta</label><input id="recovery-email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false"></div>
+      <button id="send-recovery" class="primary" type="submit">Enviar código</button>
+    </form>
+    <form id="reset-form" hidden>
+      <div class="field"><label for="recovery-code">Código recibido por correo</label><input id="recovery-code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,10}" maxlength="10" placeholder="Código de verificación"></div>
+      <div class="field"><label for="reset-password">Nueva contraseña</label><input id="reset-password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></div>
+      <div class="field"><label for="reset-confirm">Repite la nueva contraseña</label><input id="reset-confirm" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></div>
+      <p class="caption">Usa 12 caracteres o más. El gestor de contraseñas de tu teléfono puede ayudarte.</p>
+      <button id="reset-button" class="primary" type="submit">Restablecer contraseña</button>
+    </form>
+    <button id="recovery-back" type="button" class="link-btn auth-link" hidden>Volver al inicio de sesión</button>
+    <p id="auth-error" role="alert"></p>
+    <p id="auth-success" role="status" hidden></p>
+    <p class="caption">Tu cuenta es individual. No compartas tu contraseña ni los códigos de recuperación.</p>
+  </div>
+</section>
+<div class="app" id="app-shell" hidden>
 <aside class="sidebar">
   <a class="brand" href="#inicio"><span class="brand-mark">b<span>.</span></span><span>mi balance<small>FINANZAS PERSONALES</small></span></a>
   <nav id="desktop-nav" aria-label="Navegación principal"></nav>
-  <div class="side-bottom"><span class="status-dot"></span> Datos en este dispositivo<br><small>Versión 1.0 · CLP</small></div>
+  <div class="side-bottom"><span class="status-dot"></span> <span id="side-status">Sincronización</span><br><small>Versión 1.1.1 · CLP</small></div>
 </aside>
 <main>
   <header class="topbar"><div><p class="eyebrow" id="today-label"></p><h1 id="page-title">Resumen</h1></div><button id="add-top" class="primary"><span class="plus">+</span> Registrar movimiento</button></header>
+  <div class="account-bar"><div class="account-info"><span id="account-email"></span><small id="cloud-status" role="status">Conectando…</small></div><div class="account-actions"><button class="link-btn" id="reload-cloud" type="button">Actualizar</button><button class="link-btn" id="logout" type="button">Cerrar sesión</button></div></div>
   <div id="content" tabindex="-1"></div>
 </main>
 </div>
-<nav id="mobile-nav" class="mobile-nav" aria-label="Navegación móvil"></nav>
-<button class="fab" id="add-mobile" aria-label="Registrar movimiento">+</button>
+<nav id="mobile-nav" class="mobile-nav" hidden aria-label="Navegación móvil"></nav>
+<button class="fab" id="add-mobile" hidden aria-label="Registrar movimiento">+</button>
 <dialog id="dialog"><form id="modal-form"><div class="modal-head"><h2 id="modal-title"></h2><button class="icon-button" type="button" id="close-modal" aria-label="Cerrar">×</button></div><div id="modal-body"></div><div class="modal-actions"><button type="button" class="secondary" id="cancel-modal">Cancelar</button><button type="submit" class="primary" id="save-modal">Guardar</button></div><p id="modal-error" role="alert"></p></form></dialog>
+<dialog id="password-dialog" aria-labelledby="password-title">
+  <form id="password-form">
+    <div class="modal-head"><h2 id="password-title">Cambiar contraseña</h2><button id="close-password" class="icon-button" type="button" aria-label="Cerrar">×</button></div>
+    <p id="password-account" class="caption password-account"></p>
+    <div class="field"><label for="current-password">Contraseña actual</label><input id="current-password" type="password" required autocomplete="current-password"></div>
+    <div class="field"><label for="new-password">Nueva contraseña</label><input id="new-password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></div>
+    <div class="field"><label for="confirm-password">Repite la nueva contraseña</label><input id="confirm-password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></div>
+    <p class="caption">Usa 12 caracteres o más. Al cambiarla, vuelve a iniciar sesión. Se solicitará cerrar las sesiones de todos tus dispositivos.</p>
+    <div class="modal-actions"><button id="cancel-password" class="secondary" type="button">Cancelar</button><button id="save-password" class="primary" type="submit">Cambiar contraseña</button></div>
+    <p id="password-error" role="alert"></p>
+  </form>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <input id="import-file" type="file" accept=".json,application/json" hidden>
-<script src="model.js"></script><script src="app.js"></script>
+<script src="model.js?v=1.1.1"></script><script src="app.js?v=1.1.1"></script>
 </body>
 </html>
