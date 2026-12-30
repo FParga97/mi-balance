@@ -1,58 +1,68 @@
-# Mi balance 1.1.1 — actualización de la aplicación
+# Mi balance 1.2.1 — cuotas avanzadas, facturación y mínimo de contraseña
 
-Aplicación web personal en CLP, conectada al proyecto Supabase mi-balance.
-Mantiene las secciones de la versión 1.0 y añade acceso por cuenta, datos en la
-nube, sueldo asignado a un mes presupuestario, cambio de contraseña y
-recuperación de acceso mediante código por correo electrónico.
+Actualización para la aplicación 1.1.1 o 1.2.0 ya conectada a Supabase. El mínimo de la app para cambio y recuperación de contraseña es 8 caracteres. Se mantiene la validación del servidor de Supabase y se recomiendan contraseñas únicas de 12 caracteres o más. Si Supabase tiene una política más estricta, prevalece esa política. No cambia las claves actuales. No requiere
+cambios en Supabase, las cuentas, las políticas de acceso, el manifest, los
+iconos ni los comandos de Cloudflare.
 
-## Antes de actualizar
+## Actualizar con GitHub y Cloudflare
 
-1. Desde la versión 1.0, en el dispositivo y dirección donde guardaste tus
-   movimientos: Ajustes → Exportar respaldo JSON. Guárdalo en un lugar privado.
-   No lo subas a GitHub. Si tienes datos en varios dispositivos, exporta cada
-   respaldo por separado; la restauración sustituye, no combina, los datos.
-2. En Supabase → proyecto mi-balance → Authentication → Users, crea un usuario
-   para cada persona (Add user → Create new user). Usa correos diferentes y
-   contraseñas fuertes distintas. Confirma el correo si la interfaz ofrece la
-   opción y sabes que pertenece a esa persona.
-3. En Authentication → Sign In / Providers, deja Email habilitado y desactiva
-   el registro público de nuevos usuarios (Allow new users to sign up). No
-   habilites acceso anónimo. No compartas claves ni contraseñas.
+1. Cada usuario debe guardar su propio respaldo JSON privado desde Ajustes
+   → Exportar respaldo JSON. No subir los respaldos a GitHub.
+2. Cierra Mi Balance en tus dispositivos y los de tu pareja antes de actualizar.
+   En GitHub, abre FParga97/mi-balance, rama main, y Add file → Upload files.
+3. Descomprime el ZIP. Sube los seis archivos de la raíz (app.js, model.js,
+   index.html, styles.css, sw.js, README.md) para reemplazar los homónimos.
+   No elimines los demás archivos. No subas el ZIP ni su carpeta contenedora.
+4. Commit changes: “Mi Balance 1.2.1 - cuotas y facturación”.
+5. Cloudflare → Workers & Pages → mi-balance → Deployments: espera Ready.
+6. Recarga con Ctrl+F5 y cierra/reabre la app instalada en el teléfono. En
+   Ajustes debe aparecer 1.2.1. Todos los dispositivos deben estar actualizados
+   antes de editar cuotas; una versión anterior no lee el nuevo calendario.
+   No restaures un respaldo para actualizar: los datos en Supabase se conservan.
 
-## Publicar con GitHub y Cloudflare
+## Compra existente con cuotas avanzadas
 
-Este ZIP es una actualización de la instalación existente de Mi Balance 1.0.
-Incluye los cinco archivos modificados y este README, todos en la raíz.
-No elimines manifest.webmanifest, icons/, .gitignore ni .nojekyll.
-No es necesario modificar el comando de compilación o despliegue de Cloudflare.
+Tarjetas → + Compra. Ingresa fecha original, descripción, costo total (incluye
+intereses si corresponden), cuotas totales, cuotas ya pagadas antes de usar
+Mi Balance y mes de pago de la próxima cuota pendiente. Si todas están pagadas,
+ingresa el mes de pago de la última cuota. La fecha de la primera cuota se
+deduce del mes informado y del número ya pagado.
 
-1. Abre el repositorio privado FParga97/mi-balance y su rama main.
-2. Add file → Upload files. Selecciona individualmente los seis archivos del ZIP
-   descomprimido. Deben sobreescribir archivos homónimos en la raíz.
-3. Commit changes, por ejemplo: "Mi Balance 1.1.1 - seguridad de la cuenta".
-4. En Cloudflare → Workers & Pages → mi-balance → Deployments, verifica el
-   despliegue automático desde main. Espera Ready y que el despliegue esté activo.
-5. Abre la URL habitual de la aplicación. Debe aparecer el inicio de sesión.
-   Si aún ves 1.0, recarga la página y vuelve a abrirla.
+Ejemplo: $1.200.000, 12 cuotas, 5 pagadas antes de registrar, próximo
+vencimiento enero 2027: quedan 7 cuotas de $100.000 desde 6/12. Se conserva el
+valor de la compra en su fecha histórica; NO se crean pagos de efectivo
+ficticios. No marques como pagadas antes del registro las cuotas que ya tienen
+pagos o facturación real asociados en la app. Si ya se registraron pagos,
+consulta los ciclos y mantenlos como pagos reales.
 
-## Primera prueba (sin datos personales)
+## Cambiar fechas de facturación y ver el historial
 
-Inicia sesión con tu usuario. Registra un gasto ficticio de $123. Comprueba
-que figura como Sincronizado y vuelve a abrir la app en otro dispositivo con
-tu cuenta. Cierra sesión y entra con la segunda cuenta: el gasto no debe
-aparecer. Cierra sesión y vuelve a entrar con la primera cuenta: debe aparecer.
-Elimina el movimiento ficticio. Reinicia la prueba si no aparece la versión 1.1.
+En Tarjetas, selecciona el vencimiento estimado o abre una compra en
+“Compras en cuotas”. Pulsa Mover junto a una cuota; selecciona el nuevo mes
+de cierre (facturación) y el alcance: esta cuota y las siguientes, o solo
+esta. La app calcula el mes de pago utilizando los días de cierre y pago
+configurados en la tarjeta. Si el pago ocurre en el mes siguiente al cierre,
+por ejemplo cierre enero y pago febrero, mover el cierre a febrero desplaza
+el pago a marzo. Verifica las fechas reales de tu cartola.
 
-## Restauración de tu información anterior
+El calendario corregido mantiene el importe, fecha original, identificación
+y numeración de cada cuota. Las proyecciones, los montos estimados por pagar
+y el patrimonio se calculan con el calendario vigente. Al abrir la compra,
+puedes revisar meses originales, meses actuales e historial de ajustes.
+Solo se permiten calendarios no decrecientes (dos cuotas pueden coincidir
+en el mismo mes). Los ciclos con pagos registrados no se pueden mover sin
+revisar los pagos. Los estados de cuenta reales confirmados no se cambian
+automáticamente: revisa y corrige el monto real si corresponde. El estado
+de pago posterior al registro es del ciclo completo de la tarjeta (no una
+asignación exacta de pagos parciales a cada compra).
 
-Una vez validado lo anterior, entra con tu propia cuenta y ve a Ajustes →
-Restaurar respaldo. Selecciona el JSON que exportaste desde 1.0 y comprueba
-el correo de destino en la confirmación. La versión 1.1 no lee ni importa
-automáticamente el almacenamiento anterior. Los datos de cada usuario se
-guardan bajo su identificador Supabase. Restaurar un respaldo REEMPLAZA todos
-los datos de la cuenta activa; no combina respaldos. Después de comprobar la
-restauración y guardar otro respaldo, puedes borrar los datos locales antiguos
-del sitio desde el navegador (esto también cierra la sesión y limpia cachés).
+## Prueba recomendada
+
+Registra una compra ficticia de $1.200.000 en 12 cuotas con 5 pagadas y
+comprueba que solo $700.000 se agreguen a la deuda. Mueve la cuota 6/12 y
+las siguientes un mes: el saldo total no aumenta, el calendario cambia
+y el historial muestra el ajuste. Comprueba la sincronización en el teléfono
+y elimina la compra de prueba (no hace falta registrar pagos ficticios).
 
 ## Sueldo y mes presupuestario
 
@@ -101,7 +111,7 @@ No hay modo de edición sin conexión.
 
 1. Inicia sesión con tu propia cuenta y ve a Ajustes → Mi cuenta → Cambiar
    contraseña.
-2. Ingresa la contraseña actual y una nueva de 12 caracteres como mínimo.
+2. Ingresa la contraseña actual y una nueva de 8 caracteres como mínimo.
    Repítela para confirmarla.
 3. Al guardar, la app verifica la contraseña actual con Supabase y actualiza
    únicamente la contraseña de la cuenta activa. Se cierra la sesión en el
